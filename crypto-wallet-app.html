@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Wallet Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .balance-summary {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            margin-top: 15px;
+        }
+
+        .balance-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .wallets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .wallet-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.3s ease;
+        }
+
+        .wallet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.5);
+        }
+
+        .wallet-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .wallet-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .wallet-info h3 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .wallet-symbol {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+
+        .wallet-balance {
+            color: white;
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .wallet-address {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.85em;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        .wallet-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .trading-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            margin-bottom: 20px;
+        }
+
+        .trading-panel h2 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1em;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group select option {
+            background: #764ba2;
+            color: white;
+        }
+
+        .trading-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .conversion-display {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .conversion-result {
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            padding: 20px;
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid rgba(255, 0, 0, 0.5);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .success-message {
+            background: rgba(0, 255, 0, 0.2);
+            border: 2px solid rgba(0, 255, 0, 0.5);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: white;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .price-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .price-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .price-card .label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .price-card .value {
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Crypto Wallet Dashboard</h1>
+            <div class="balance-summary">
+                <div>Total Portfolio Value</div>
+                <div class="balance-amount" id="totalBalance">$0.00</div>
+                <button class="refresh-btn" onclick="refreshAllData()">🔄 Refresh Data</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('wallets')">💼 My Wallets</button>
+            <button class="tab-button" onclick="switchTab('trade')">📈 Spot Trading</button>
+            <button class="tab-button" onclick="switchTab('convert')">🔄 Fiat Conversion</button>
+            <button class="tab-button" onclick="switchTab('transfer')">💸 Send Crypto</button>
+        </div>
+
+        <!-- Wallets Tab -->
+        <div id="wallets-tab" class="tab-content active">
+            <div class="wallets-grid" id="walletsGrid">
+                <!-- Wallets will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Trading Tab -->
+        <div id="trade-tab" class="tab-content">
+            <div class="trading-panel">
+                <h2>📈 Spot Trading</h2>
+                <div class="price-info" id="priceInfo">
+                    <!-- Price information will be displayed here -->
+                </div>
+                <div class="form-group">
+                    <label>Trading Pair</label>
+                    <select id="tradingPair" onchange="updatePriceInfo()">
+                        <option value="BTCUSDT">BTC/USDT</option>
+                        <option value="ETHUSDT">ETH/USDT</option>
+                        <option value="BNBUSDT">BNB/USDT</option>
+                        <option value="SOLUSDT">SOL/USDT</option>
+                        <option value="XRPUSDT">XRP/USDT</option>
+                    </select>
+                </div>
+                <div class="trading-grid">
+                    <div>
+                        <h3 style="color: white; margin-bottom: 15px;">🟢 Buy</h3>
+                        <div class="form-group">
+                            <label>Order Type</label>
+                            <select id="buyOrderType">
+                                <option value="MARKET">Market Order</option>
+                                <option value="LIMIT">Limit Order</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="buyPriceGroup" style="display: none;">
+                            <label>Price (USDT)</label>
+                            <input type="number" id="buyPrice" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="buyQuantity" placeholder="0.00" step="0.00001">
+                        </div>
+                        <button class="btn btn-success" onclick="executeTrade('BUY')">Buy</button>
+                    </div>
+                    <div>
+                        <h3 style="color: white; margin-bottom: 15px;">🔴 Sell</h3>
+                        <div class="form-group">
+                            <label>Order Type</label>
+                            <select id="sellOrderType">
+                                <option value="MARKET">Market Order</option>
+                                <option value="LIMIT">Limit Order</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="sellPriceGroup" style="display: none;">
+                            <label>Price (USDT)</label>
+                            <input type="number" id="sellPrice" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="sellQuantity" placeholder="0.00" step="0.00001">
+                        </div>
+                        <button class="btn btn-secondary" onclick="executeTrade('SELL')">Sell</button>
+                    </div>
+                </div>
+                <div id="tradeMessage"></div>
+            </div>
+        </div>
+
+        <!-- Conversion Tab -->
+        <div id="convert-tab" class="tab-content">
+            <div class="trading-panel">
+                <h2>🔄 Fiat to Crypto Conversion</h2>
+                <div class="trading-grid">
+                    <div>
+                        <h3 style="color: white; margin-bottom: 15px;">💵 On-Ramp (Fiat → Crypto)</h3>
+                        <div class="form-group">
+                            <label>Fiat Currency</label>
+                            <select id="fiatCurrency">
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - British Pound</option>
+                                <option value="KRW">KRW - Korean Won</option>
+                                <option value="JPY">JPY - Japanese Yen</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cryptocurrency</label>
+                            <select id="onRampCrypto">
+                                <option value="BTC">Bitcoin (BTC)</option>
+                                <option value="ETH">Ethereum (ETH)</option>
+                                <option value="SOL">Solana (SOL)</option>
+                                <option value="XRP">Ripple (XRP)</option>
+                                <option value="BNB">Binance Coin (BNB)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fiat Amount</label>
+                            <input type="number" id="fiatAmount" placeholder="0.00" step="0.01" oninput="calculateOnRamp()">
+                        </div>
+                        <div class="conversion-display">
+                            <div style="color: rgba(255,255,255,0.8);">You will receive approximately:</div>
+                            <div class="conversion-result" id="onRampResult">0.00</div>
+                        </div>
+                        <button class="btn btn-success" onclick="executeOnRamp()">Buy Crypto</button>
+                    </div>
+                    <div>
+                        <h3 style="color: white; margin-bottom: 15px;">💰 Off-Ramp (Crypto → Fiat)</h3>
+                        <div class="form-group">
+                            <label>Cryptocurrency</label>
+                            <select id="offRampCrypto">
+                                <option value="BTC">Bitcoin (BTC)</option>
+                                <option value="ETH">Ethereum (ETH)</option>
+                                <option value="SOL">Solana (SOL)</option>
+                                <option value="XRP">Ripple (XRP)</option>
+                                <option value="BNB">Binance Coin (BNB)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fiat Currency</label>
+                            <select id="offRampFiat">
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="EUR">EUR - Euro</option>
+                                <option value="GBP">GBP - British Pound</option>
+                                <option value="KRW">KRW - Korean Won</option>
+                                <option value="JPY">JPY - Japanese Yen</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Crypto Amount</label>
+                            <input type="number" id="cryptoAmount" placeholder="0.00" step="0.00001" oninput="calculateOffRamp()">
+                        </div>
+                        <div class="conversion-display">
+                            <div style="color: rgba(255,255,255,0.8);">You will receive approximately:</div>
+                            <div class="conversion-result" id="offRampResult">$0.00</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="executeOffRamp()">Sell Crypto</button>
+                    </div>
+                </div>
+                <div id="conversionMessage"></div>
+            </div>
+        </div>
+
+        <!-- Transfer Tab -->
+        <div id="transfer-tab" class="tab-content">
+            <div class="trading-panel">
+                <h2>💸 Send Cryptocurrency</h2>
+                <div class="form-group">
+                    <label>Select Cryptocurrency</label>
+                    <select id="transferCrypto">
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                        <option value="SOL">Solana (SOL)</option>
+                        <option value="XRP">Ripple (XRP)</option>
+                        <option value="BNB">Binance Coin (BNB)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Recipient Address</label>
+                    <input type="text" id="recipientAddress" placeholder="Enter recipient wallet address">
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" id="transferAmount" placeholder="0.00" step="0.00001">
+                </div>
+                <div class="form-group">
+                    <label>Network</label>
+                    <select id="transferNetwork">
+                        <option value="MAINNET">Main Network</option>
+                        <option value="TESTNET">Test Network</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="executeTransfer()">Send</button>
+                <div id="transferMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Binance API Configuration
+        const API_KEY = '82kJk9KQo1ZVCmw6WyqEkDVrNouj2PzmG9MWlJ5xbmzZbyPrahnfVxY3vRIiTGUd';
+        const SECRET_KEY = 'iEePg1fD14z7eALq9qWtk1mp6VLP9QKGC6d07ybv9NOKHeXrbFZbVzu4coeaQcMl';
+        const BASE_URL = 'https://testnet.binance.vision/api';
+
+        // Wallet data structure
+        const wallets = [
+            {
+                name: 'Bitcoin',
+                symbol: 'BTC',
+                icon: '₿',
+                address: 'bc1q' + generateRandomAddress(39),
+                balance: 0,
+                usdValue: 0,
+                gradient: 'linear-gradient(135deg, #f7931a 0%, #ff6b00 100%)'
+            },
+            {
+                name: 'Ethereum',
+                symbol: 'ETH',
+                icon: 'Ξ',
+                address: '0x' + generateRandomAddress(40),
+                balance: 0,
+                usdValue: 0,
+                gradient: 'linear-gradient(135deg, #627eea 0%, #8c9eff 100%)'
+            },
+            {
+                name: 'Solana',
+                symbol: 'SOL',
+                icon: '◎',
+                address: generateRandomAddress(44),
+                balance: 0,
+                usdValue: 0,
+                gradient: 'linear-gradient(135deg, #14f195 0%, #9945ff 100%)'
+            },
+            {
+                name: 'Ripple',
+                symbol: 'XRP',
+                icon: '✕',
+                address: 'r' + generateRandomAddress(33),
+                balance: 0,
+                usdValue: 0,
+                gradient: 'linear-gradient(135deg, #23292f 0%, #00aae4 100%)'
+            },
+            {
+                name: 'Binance Coin',
+                symbol: 'BNB',
+                icon: 'Ⓑ',
+                address: 'bnb' + generateRandomAddress(39),
+                balance: 0,
+                usdValue: 0,
+                gradient: 'linear-gradient(135deg, #f3ba2f 0%, #f0b90b 100%)'
+            }
+        ];
+
+        // Current prices cache
+        let currentPrices = {};
+
+        // Helper function to generate random address
+        function generateRandomAddress(length) {
+            const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // HMAC SHA256 signature
+        async function generateSignature(queryString) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(queryString);
+            const key = encoder.encode(SECRET_KEY);
+
+            const cryptoKey = await crypto.subtle.importKey(
+                'raw',
+                key,
+                { name: 'HMAC', hash: 'SHA-256' },
+                false,
+                ['sign']
+            );
+
+            const signature = await crypto.subtle.sign('HMAC', cryptoKey, data);
+            const hashArray = Array.from(new Uint8Array(signature));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Make authenticated request to Binance API
+        async function binanceRequest(endpoint, params = {}, method = 'GET') {
+            const timestamp = Date.now();
+            params.timestamp = timestamp;
+            params.recvWindow = 60000;
+
+            const queryString = Object.keys(params)
+                .map(key => `${key}=${params[key]}`)
+                .join('&');
+
+            const signature = await generateSignature(queryString);
+            const url = `${BASE_URL}${endpoint}?${queryString}&signature=${signature}`;
+
+            const options = {
+                method: method,
+                headers: {
+                    'X-MBX-APIKEY': API_KEY,
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.msg || 'API request failed');
+                }
+
+                return data;
+            } catch (error) {
+                console.error('Binance API Error:', error);
+                throw error;
+            }
+        }
+
+        // Get account information
+        async function getAccountInfo() {
+            try {
+                const data = await binanceRequest('/v3/account');
+                return data;
+            } catch (error) {
+                console.error('Failed to get account info:', error);
+                return null;
+            }
+        }
+
+        // Get current price for a symbol
+        async function getPrice(symbol) {
+            try {
+                const response = await fetch(`${BASE_URL}/v3/ticker/price?symbol=${symbol}`);
+                const data = await response.json();
+                return parseFloat(data.price);
+            } catch (error) {
+                console.error(`Failed to get price for ${symbol}:`, error);
+                return 0;
+            }
+        }
+
+        // Get 24hr ticker information
+        async function getTicker(symbol) {
+            try {
+                const response = await fetch(`${BASE_URL}/v3/ticker/24hr?symbol=${symbol}`);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error(`Failed to get ticker for ${symbol}:`, error);
+                return null;
+            }
+        }
+
+        // Update wallet balances
+        async function updateWalletBalances() {
+            const accountInfo = await getAccountInfo();
+
+            if (accountInfo && accountInfo.balances) {
+                for (const wallet of wallets) {
+                    const balance = accountInfo.balances.find(b => b.asset === wallet.symbol);
+                    if (balance) {
+                        wallet.balance = parseFloat(balance.free) + parseFloat(balance.locked);
+                    }
+
+                    // Get USD value
+                    const symbol = wallet.symbol + 'USDT';
+                    const price = await getPrice(symbol);
+                    currentPrices[wallet.symbol] = price;
+                    wallet.usdValue = wallet.balance * price;
+                }
+            }
+
+            renderWallets();
+            updateTotalBalance();
+        }
+
+        // Render wallets
+        function renderWallets() {
+            const grid = document.getElementById('walletsGrid');
+            grid.innerHTML = '';
+
+            wallets.forEach(wallet => {
+                const card = document.createElement('div');
+                card.className = 'wallet-card';
+                card.innerHTML = `
+                    <div class="wallet-header">
+                        <div class="wallet-icon" style="background: ${wallet.gradient}">
+                            ${wallet.icon}
+                        </div>
+                        <div class="wallet-info">
+                            <h3>${wallet.name}</h3>
+                            <div class="wallet-symbol">${wallet.symbol}</div>
+                        </div>
+                    </div>
+                    <div class="wallet-balance">
+                        ${wallet.balance.toFixed(8)} ${wallet.symbol}
+                    </div>
+                    <div style="color: rgba(255,255,255,0.8); font-size: 1.1em; margin-bottom: 10px;">
+                        ≈ $${wallet.usdValue.toFixed(2)} USD
+                    </div>
+                    <div class="wallet-address">
+                        📍 ${wallet.address}
+                    </div>
+                    <div class="wallet-actions">
+                        <button class="btn btn-primary" onclick="viewWalletDetails('${wallet.symbol}')">Details</button>
+                        <button class="btn btn-success" onclick="quickBuy('${wallet.symbol}')">Buy</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Update total balance
+        function updateTotalBalance() {
+            const total = wallets.reduce((sum, wallet) => sum + wallet.usdValue, 0);
+            document.getElementById('totalBalance').textContent = '$' + total.toFixed(2);
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            // Load data for specific tabs
+            if (tabName === 'trade') {
+                updatePriceInfo();
+            }
+        }
+
+        // Update price information for trading
+        async function updatePriceInfo() {
+            const symbol = document.getElementById('tradingPair').value;
+            const ticker = await getTicker(symbol);
+
+            if (ticker) {
+                const priceChange = parseFloat(ticker.priceChangePercent);
+                const priceChangeColor = priceChange >= 0 ? '#00ff00' : '#ff0000';
+
+                document.getElementById('priceInfo').innerHTML = `
+                    <div class="price-card">
+                        <div class="label">Current Price</div>
+                        <div class="value">$${parseFloat(ticker.lastPrice).toFixed(2)}</div>
+                    </div>
+                    <div class="price-card">
+                        <div class="label">24h Change</div>
+                        <div class="value" style="color: ${priceChangeColor}">
+                            ${priceChange >= 0 ? '+' : ''}${priceChange.toFixed(2)}%
+                        </div>
+                    </div>
+                    <div class="price-card">
+                        <div class="label">24h High</div>
+                        <div class="value">$${parseFloat(ticker.highPrice).toFixed(2)}</div>
+                    </div>
+                    <div class="price-card">
+                        <div class="label">24h Low</div>
+                        <div class="value">$${parseFloat(ticker.lowPrice).toFixed(2)}</div>
+                    </div>
+                    <div class="price-card">
+                        <div class="label">24h Volume</div>
+                        <div class="value">${parseFloat(ticker.volume).toFixed(2)}</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Toggle price input fields based on order type
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('buyOrderType').addEventListener('change', function() {
+                document.getElementById('buyPriceGroup').style.display =
+                    this.value === 'LIMIT' ? 'block' : 'none';
+            });
+
+            document.getElementById('sellOrderType').addEventListener('change', function() {
+                document.getElementById('sellPriceGroup').style.display =
+                    this.value === 'LIMIT' ? 'block' : 'none';
+            });
+        });
+
+        // Execute trade
+        async function executeTrade(side) {
+            const symbol = document.getElementById('tradingPair').value;
+            const orderType = document.getElementById(side.toLowerCase() + 'OrderType').value;
+            const quantity = document.getElementById(side.toLowerCase() + 'Quantity').value;
+            const price = orderType === 'LIMIT' ?
+                document.getElementById(side.toLowerCase() + 'Price').value : null;
+
+            if (!quantity || parseFloat(quantity) <= 0) {
+                showMessage('tradeMessage', 'Please enter a valid quantity', 'error');
+                return;
+            }
+
+            const params = {
+                symbol: symbol,
+                side: side,
+                type: orderType,
+                quantity: quantity
+            };
+
+            if (orderType === 'LIMIT') {
+                if (!price || parseFloat(price) <= 0) {
+                    showMessage('tradeMessage', 'Please enter a valid price', 'error');
+                    return;
+                }
+                params.price = price;
+                params.timeInForce = 'GTC';
+            }
+
+            try {
+                showMessage('tradeMessage', 'Executing trade...', 'info');
+                const result = await binanceRequest('/v3/order', params, 'POST');
+
+                showMessage('tradeMessage',
+                    `${side} order executed successfully! Order ID: ${result.orderId}`,
+                    'success');
+
+                // Refresh balances
+                setTimeout(() => updateWalletBalances(), 2000);
+            } catch (error) {
+                showMessage('tradeMessage', `Trade failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Calculate on-ramp conversion
+        async function calculateOnRamp() {
+            const fiatAmount = parseFloat(document.getElementById('fiatAmount').value) || 0;
+            const crypto = document.getElementById('onRampCrypto').value;
+            const fiatCurrency = document.getElementById('fiatCurrency').value;
+
+            if (fiatAmount > 0) {
+                // Get exchange rates (simplified - using USDT as base)
+                const fiatRates = {
+                    'USD': 1,
+                    'EUR': 0.92,
+                    'GBP': 0.79,
+                    'KRW': 1320,
+                    'JPY': 148
+                };
+
+                const usdAmount = fiatAmount / fiatRates[fiatCurrency];
+                const cryptoPrice = currentPrices[crypto] || await getPrice(crypto + 'USDT');
+                const cryptoAmount = usdAmount / cryptoPrice;
+
+                document.getElementById('onRampResult').textContent =
+                    `${cryptoAmount.toFixed(8)} ${crypto}`;
+            } else {
+                document.getElementById('onRampResult').textContent = '0.00';
+            }
+        }
+
+        // Calculate off-ramp conversion
+        async function calculateOffRamp() {
+            const cryptoAmount = parseFloat(document.getElementById('cryptoAmount').value) || 0;
+            const crypto = document.getElementById('offRampCrypto').value;
+            const fiatCurrency = document.getElementById('offRampFiat').value;
+
+            if (cryptoAmount > 0) {
+                const fiatRates = {
+                    'USD': 1,
+                    'EUR': 0.92,
+                    'GBP': 0.79,
+                    'KRW': 1320,
+                    'JPY': 148
+                };
+
+                const cryptoPrice = currentPrices[crypto] || await getPrice(crypto + 'USDT');
+                const usdAmount = cryptoAmount * cryptoPrice;
+                const fiatAmount = usdAmount * fiatRates[fiatCurrency];
+
+                const currencySymbols = {
+                    'USD': '$',
+                    'EUR': '€',
+                    'GBP': '£',
+                    'KRW': '₩',
+                    'JPY': '¥'
+                };
+
+                document.getElementById('offRampResult').textContent =
+                    `${currencySymbols[fiatCurrency]}${fiatAmount.toFixed(2)} ${fiatCurrency}`;
+            } else {
+                document.getElementById('offRampResult').textContent = '$0.00';
+            }
+        }
+
+        // Execute on-ramp
+        async function executeOnRamp() {
+            const fiatAmount = parseFloat(document.getElementById('fiatAmount').value);
+            const crypto = document.getElementById('onRampCrypto').value;
+            const fiatCurrency = document.getElementById('fiatCurrency').value;
+
+            if (!fiatAmount || fiatAmount <= 0) {
+                showMessage('conversionMessage', 'Please enter a valid fiat amount', 'error');
+                return;
+            }
+
+            // This would typically integrate with a payment processor
+            // For demo purposes, we'll simulate a purchase via spot market
+            const symbol = crypto + 'USDT';
+            const fiatRates = {'USD': 1, 'EUR': 0.92, 'GBP': 0.79, 'KRW': 1320, 'JPY': 148};
+            const usdAmount = fiatAmount / fiatRates[fiatCurrency];
+
+            try {
+                showMessage('conversionMessage', 'Processing purchase...', 'info');
+
+                // Simulate buying crypto with USDT
+                const cryptoPrice = currentPrices[crypto] || await getPrice(symbol);
+                const quantity = (usdAmount / cryptoPrice).toFixed(8);
+
+                const result = await binanceRequest('/v3/order', {
+                    symbol: symbol,
+                    side: 'BUY',
+                    type: 'MARKET',
+                    quantity: quantity
+                }, 'POST');
+
+                showMessage('conversionMessage',
+                    `Successfully purchased ${quantity} ${crypto}! Order ID: ${result.orderId}`,
+                    'success');
+
+                setTimeout(() => updateWalletBalances(), 2000);
+            } catch (error) {
+                showMessage('conversionMessage', `Purchase failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Execute off-ramp
+        async function executeOffRamp() {
+            const cryptoAmount = parseFloat(document.getElementById('cryptoAmount').value);
+            const crypto = document.getElementById('offRampCrypto').value;
+
+            if (!cryptoAmount || cryptoAmount <= 0) {
+                showMessage('conversionMessage', 'Please enter a valid crypto amount', 'error');
+                return;
+            }
+
+            const symbol = crypto + 'USDT';
+
+            try {
+                showMessage('conversionMessage', 'Processing sale...', 'info');
+
+                const result = await binanceRequest('/v3/order', {
+                    symbol: symbol,
+                    side: 'SELL',
+                    type: 'MARKET',
+                    quantity: cryptoAmount.toFixed(8)
+                }, 'POST');
+
+                showMessage('conversionMessage',
+                    `Successfully sold ${cryptoAmount} ${crypto}! Order ID: ${result.orderId}`,
+                    'success');
+
+                setTimeout(() => updateWalletBalances(), 2000);
+            } catch (error) {
+                showMessage('conversionMessage', `Sale failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Execute transfer (Note: Binance testnet may not support actual withdrawals)
+        async function executeTransfer() {
+            const crypto = document.getElementById('transferCrypto').value;
+            const address = document.getElementById('recipientAddress').value;
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+
+            if (!address) {
+                showMessage('transferMessage', 'Please enter a recipient address', 'error');
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                showMessage('transferMessage', 'Please enter a valid amount', 'error');
+                return;
+            }
+
+            // Note: Binance testnet may not support withdrawals
+            // This is a simulated transfer for demonstration
+            showMessage('transferMessage',
+                `⚠️ Testnet Limitation: Actual withdrawals may not be supported.\n` +
+                `Simulating transfer of ${amount} ${crypto} to ${address}...\n` +
+                `In production, this would use the withdrawal API endpoint.`,
+                'info');
+
+            // Simulate transaction
+            setTimeout(() => {
+                const txHash = 'tx_' + generateRandomAddress(64);
+                showMessage('transferMessage',
+                    `✅ Transfer initiated!\n` +
+                    `Amount: ${amount} ${crypto}\n` +
+                    `To: ${address}\n` +
+                    `Transaction Hash: ${txHash}\n` +
+                    `Note: This is a testnet simulation.`,
+                    'success');
+            }, 2000);
+        }
+
+        // Show message helper
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            const className = type === 'error' ? 'error-message' :
+                            type === 'success' ? 'success-message' : 'loading';
+            element.innerHTML = `<div class="${className}">${message.replace(/\n/g, '<br>')}</div>`;
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    element.innerHTML = '';
+                }, 5000);
+            }
+        }
+
+        // Quick buy from wallet card
+        function quickBuy(symbol) {
+            switchTab('trade');
+            document.getElementById('tradingPair').value = symbol + 'USDT';
+            updatePriceInfo();
+        }
+
+        // View wallet details
+        function viewWalletDetails(symbol) {
+            const wallet = wallets.find(w => w.symbol === symbol);
+            alert(`${wallet.name} Details:\n\n` +
+                  `Symbol: ${wallet.symbol}\n` +
+                  `Balance: ${wallet.balance.toFixed(8)} ${wallet.symbol}\n` +
+                  `USD Value: $${wallet.usdValue.toFixed(2)}\n` +
+                  `Address: ${wallet.address}`);
+        }
+
+        // Refresh all data
+        async function refreshAllData() {
+            showMessage('tradeMessage', 'Refreshing data...', 'info');
+            await updateWalletBalances();
+            if (document.getElementById('trade-tab').classList.contains('active')) {
+                await updatePriceInfo();
+            }
+            setTimeout(() => {
+                document.getElementById('tradeMessage').innerHTML = '';
+            }, 1000);
+        }
+
+        // Initialize app
+        async function initApp() {
+            console.log('Initializing Crypto Wallet Dashboard...');
+            renderWallets();
+            await updateWalletBalances();
+            console.log('App initialized successfully!');
+        }
+
+        // Start the app
+        initApp();
+    </script>
+</body>
+</html>
