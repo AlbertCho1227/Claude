@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Admin Dashboard</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/recharts@2.5.0/dist/Recharts.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --blue-400: #60a5fa;
+            --emerald-400: #34d399;
+            --emerald-600: #059669;
+            --amber-400: #fbbf24;
+            --amber-500: #f59e0b;
+            --rose-600: #e11d48;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: var(--slate-900);
+            color: var(--slate-100);
+            min-height: 100vh;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid var(--slate-700);
+            overflow: hidden;
+        }
+
+        .card-content {
+            padding: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--blue-400);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--slate-600);
+            color: var(--slate-100);
+        }
+
+        .btn-outline:hover {
+            background: var(--slate-800);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--slate-100);
+        }
+
+        .btn-ghost:hover {
+            background: var(--slate-800);
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--slate-700);
+            color: var(--slate-100);
+        }
+
+        .badge.success {
+            background: var(--emerald-600);
+            color: white;
+        }
+
+        .badge.warning {
+            background: var(--amber-500);
+            color: white;
+        }
+
+        .badge.error {
+            background: var(--rose-600);
+            color: white;
+        }
+
+        .input, .select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--slate-700);
+            background: var(--slate-800);
+            color: var(--slate-100);
+            font-size: 0.875rem;
+        }
+
+        .input:focus, .select:focus {
+            outline: none;
+            border-color: var(--blue-400);
+        }
+
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--slate-800);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 0.75rem 1.5rem;
+        }
+
+        .sidebar {
+            width: 256px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--slate-800);
+            background: rgba(15, 23, 42, 0.6);
+            padding: 1rem;
+        }
+
+        .main-content {
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            width: 100%;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+        @media (max-width: 1024px) {
+            .grid-cols-3 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+            .sidebar { display: none; }
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            color: var(--slate-300);
+            cursor: pointer;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: var(--slate-800);
+            color: var(--slate-100);
+        }
+
+        .nav-item.active {
+            background: var(--slate-800);
+            color: var(--slate-100);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--slate-400);
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 0.5rem;
+            border-top: 1px solid var(--slate-800);
+        }
+
+        .loader {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--slate-700);
+            border-top-color: var(--blue-400);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-warning {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--amber-400);
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-2xl {
+            font-size: 1.5rem;
+        }
+
+        .text-3xl {
+            font-size: 1.875rem;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+
+        .icon {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .icon-lg {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+        const { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip: RTooltip, ResponsiveContainer, Legend, PieChart, Pie, Cell, AreaChart, Area } = Recharts;
+
+        // CoinGecko API Configuration
+        const COINGECKO_API = "https://api.coingecko.com/api/v3";
+
+        const fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 });
+        const fmtFiatUSD = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" });
+
+        function AdminCryptoDashboard() {
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState("");
+            const [topCoins, setTopCoins] = useState([]);
+            const [chartData, setChartData] = useState({});
+            const [livePrices, setLivePrices] = useState({});
+            const [baseFiat, setBaseFiat] = useState("USD");
+            const [cryptoForConv, setCryptoForConv] = useState("bitcoin");
+            const [fiatAmount, setFiatAmount] = useState("1000");
+            const [exchangeRates, setExchangeRates] = useState({});
+            const [refreshKey, setRefreshKey] = useState(0);
+
+            // Fetch top 5 cryptocurrencies by market cap
+            useEffect(() => {
+                let cancelled = false;
+                async function loadTopCoins() {
+                    setLoading(true);
+                    setError("");
+                    try {
+                        const res = await fetch(
+                            `${COINGECKO_API}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=5&page=1&sparkline=true&price_change_percentage=24h`
+                        );
+                        if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
+                        const data = await res.json();
+
+                        if (!cancelled) {
+                            setTopCoins(data);
+                            const prices = {};
+                            data.forEach(coin => {
+                                prices[coin.id] = coin.current_price;
+                            });
+                            setLivePrices(prices);
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        if (!cancelled) {
+                            setError("Unable to fetch live data from CoinGecko API. Please try again later.");
+                        }
+                    } finally {
+                        if (!cancelled) setLoading(false);
+                    }
+                }
+                loadTopCoins();
+                return () => { cancelled = true; };
+            }, [refreshKey]);
+
+            // Fetch chart data for top coins
+            useEffect(() => {
+                if (!topCoins.length) return;
+                let cancelled = false;
+
+                async function loadChartData() {
+                    const charts = {};
+                    await Promise.all(
+                        topCoins.map(async (coin) => {
+                            try {
+                                const res = await fetch(
+                                    `${COINGECKO_API}/coins/${coin.id}/market_chart?vs_currency=usd&days=1&interval=hourly`
+                                );
+                                if (!res.ok) throw new Error("chart fail");
+                                const data = await res.json();
+
+                                charts[coin.id] = data.prices.map(([timestamp, price]) => ({
+                                    time: new Date(timestamp).getHours() + ':00',
+                                    price: price,
+                                    volume: 0
+                                }));
+                            } catch (e) {
+                                console.error(`Failed to load chart for ${coin.id}:`, e);
+                                charts[coin.id] = [];
+                            }
+                        })
+                    );
+                    if (!cancelled) setChartData(charts);
+                }
+
+                loadChartData();
+                return () => { cancelled = true; };
+            }, [topCoins]);
+
+            // Fetch exchange rates
+            useEffect(() => {
+                async function loadRates() {
+                    try {
+                        const res = await fetch(`${COINGECKO_API}/exchange_rates`);
+                        if (!res.ok) throw new Error("rates fail");
+                        const data = await res.json();
+                        setExchangeRates(data.rates);
+                    } catch (e) {
+                        console.error("Failed to load exchange rates:", e);
+                    }
+                }
+                loadRates();
+            }, []);
+
+            // Update prices every 30 seconds
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setRefreshKey(k => k + 1);
+                }, 30000);
+                return () => clearInterval(interval);
+            }, []);
+
+            const volumePieData = useMemo(() => {
+                return topCoins.map((coin) => ({
+                    name: coin.symbol.toUpperCase(),
+                    value: coin.total_volume
+                }));
+            }, [topCoins]);
+
+            const highest = useMemo(() => topCoins[0], [topCoins]);
+            const highestSeries = useMemo(() => {
+                if (!highest || !chartData[highest.id]) return [];
+                return chartData[highest.id].map(d => ({ t: d.time, v: d.price }));
+            }, [chartData, highest]);
+
+            const volumeBarData = useMemo(() => {
+                return topCoins.map((coin) => ({
+                    product: coin.symbol.toUpperCase(),
+                    volume: coin.total_volume
+                }));
+            }, [topCoins]);
+
+            const colors = ["#60a5fa", "#34d399", "#fca5a5", "#fbbf24", "#c084fc"];
+
+            const activities = useMemo(() => [
+                { coin: "BTC", type: "Withdraw", pair: "USDT", amount: 463.10, id: "#145325156", date: "Jun 30, 2024", status: "Completed", fee: 7.9573 },
+                { coin: "ETH", type: "Deposit", pair: "BTC", amount: 542.05, id: "#048319729", date: "Jun 29, 2024", status: "Declined", fee: 0.0000 },
+                { coin: "XRP", type: "Deposit", pair: "USDT", amount: 546.10, id: "#8520097", date: "Jun 26, 2024", status: "Pending", fee: 0.1200 },
+                { coin: "ADA", type: "Withdraw", pair: "USDT", amount: 759.10, id: "#000978867", date: "Jun 20, 2024", status: "Completed", fee: 0.8497 },
+            ], []);
+
+            const calculateConversion = () => {
+                if (!fiatAmount || !cryptoForConv || !livePrices[cryptoForConv]) return "0.00";
+
+                const fiatRates = {
+                    USD: 1,
+                    EUR: 0.92,
+                    GBP: 0.79,
+                    KRW: 1320,
+                    JPY: 148
+                };
+
+                const usdAmount = parseFloat(fiatAmount) / (fiatRates[baseFiat] || 1);
+                const cryptoPrice = livePrices[cryptoForConv];
+                const cryptoAmount = usdAmount / cryptoPrice;
+
+                return cryptoAmount.toFixed(8);
+            };
+
+            const pct = (current, previous) => {
+                if (!current || !previous) return 0;
+                return ((current - previous) / previous) * 100;
+            };
+
+            return React.createElement('div', { className: "min-h-screen" },
+                // Top bar
+                React.createElement('div', { className: "top-bar" },
+                    React.createElement('div', { className: "flex items-center gap-3" },
+                        React.createElement('button', { className: "btn btn-ghost btn-icon" }, '🏠'),
+                        React.createElement('h1', { className: "text-2xl font-semibold" }, "Crypto Admin"),
+                        React.createElement('span', { className: "badge gap-2" }, '🌐 CoinGecko')
+                    ),
+                    React.createElement('div', { className: "flex items-center gap-2" },
+                        React.createElement('button', { className: "btn btn-ghost btn-icon" }, '🔔'),
+                        React.createElement('button', { className: "btn btn-ghost btn-icon" }, '👤'),
+                        React.createElement('button', { className: "btn btn-ghost btn-icon" }, '⚙️')
+                    )
+                ),
+
+                // Body
+                React.createElement('div', { className: "flex" },
+                    // Sidebar
+                    React.createElement('aside', { className: "sidebar" },
+                        React.createElement('nav', { className: "space-y-2" },
+                            React.createElement('div', { className: "text-xs text-slate-500 mb-3" }, "MENU"),
+                            React.createElement('div', { className: "nav-item active" }, '📊 Dashboard'),
+                            React.createElement('div', { className: "nav-item" }, '💼 Wallets'),
+                            React.createElement('div', { className: "nav-item" }, '🔄 Exchange'),
+                            React.createElement('div', { className: "nav-item" }, '📈 Markets')
+                        )
+                    ),
+
+                    // Main content
+                    React.createElement('main', { className: "main-content" },
+                        loading ? (
+                            React.createElement('div', { className: "flex items-center gap-2" },
+                                React.createElement('div', { className: "loader" }),
+                                " Loading markets…"
+                            )
+                        ) : (
+                            React.createElement('div', null,
+                                error && React.createElement('div', { className: "alert alert-warning mb-4" }, error),
+
+                                // Top row
+                                React.createElement('div', { className: "grid grid-cols-3 gap-2 mb-4" },
+                                    React.createElement('div', { className: "card" },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "flex items-center justify-between mb-2" },
+                                                React.createElement('div', { className: "text-sm text-slate-400" }, "Highest Market Cap"),
+                                                React.createElement('span', { className: "badge" }, highest?.symbol?.toUpperCase())
+                                            ),
+                                            React.createElement('div', { className: "text-3xl font-bold mt-1" },
+                                                fmtFiatUSD.format(livePrices[highest?.id] || 0)
+                                            ),
+                                            React.createElement('div', {
+                                                className: "text-xs mt-2",
+                                                style: { color: highest?.price_change_percentage_24h >= 0 ? '#34d399' : '#f87171' }
+                                            },
+                                                (highest?.price_change_percentage_24h || 0).toFixed(2) + '%'
+                                            )
+                                        )
+                                    ),
+
+                                    React.createElement('div', { className: "card" },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "flex items-center gap-2 text-sm text-slate-400 mb-2" },
+                                                '💼 BTC'
+                                            ),
+                                            React.createElement('div', { className: "text-3xl font-bold" },
+                                                fmtFiatUSD.format(livePrices['bitcoin'] || 0)
+                                            ),
+                                            React.createElement('div', { className: "text-xs text-slate-400 mt-2" }, "Market Cap Leader"),
+                                            React.createElement('div', { className: "mt-3 flex gap-2" },
+                                                React.createElement('button', { className: "btn btn-primary" }, "Withdraw"),
+                                                React.createElement('button', { className: "btn btn-outline" }, "Deposit")
+                                            )
+                                        )
+                                    ),
+
+                                    React.createElement('div', { className: "card" },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "flex items-center justify-between text-sm text-slate-400 mb-2" },
+                                                React.createElement('span', null, "Balance"),
+                                                React.createElement('span', null, "5.96%")
+                                            ),
+                                            React.createElement('div', { style: { height: '130px' } },
+                                                volumePieData.length > 0 && React.createElement(ResponsiveContainer, { width: "100%", height: "100%" },
+                                                    React.createElement(PieChart, null,
+                                                        React.createElement(Pie, {
+                                                            data: volumePieData,
+                                                            innerRadius: 45,
+                                                            outerRadius: 60,
+                                                            dataKey: "value",
+                                                            nameKey: "name"
+                                                        },
+                                                            volumePieData.map((entry, index) =>
+                                                                React.createElement(Cell, { key: index, fill: colors[index % colors.length] })
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            ),
+                                            React.createElement('div', { className: "text-xs text-slate-400" }, "Exchange vs Asset allocation")
+                                        )
+                                    )
+                                ),
+
+                                // Middle row
+                                React.createElement('div', { className: "grid grid-cols-3 gap-2 mb-4" },
+                                    React.createElement('div', { className: "card", style: { gridColumn: 'span 2' } },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "mb-3 flex items-center justify-between" },
+                                                React.createElement('div', { className: "text-sm font-semibold" }, "Recent Activities"),
+                                                React.createElement('div', { className: "flex items-center gap-2 text-xs" },
+                                                    React.createElement('span', { className: "badge" }, "Last 30 Days")
+                                                )
+                                            ),
+                                            React.createElement('div', { style: { overflowX: 'auto' } },
+                                                React.createElement('table', null,
+                                                    React.createElement('thead', null,
+                                                        React.createElement('tr', null,
+                                                            React.createElement('th', null, "Coin"),
+                                                            React.createElement('th', null, "Transaction"),
+                                                            React.createElement('th', null, "ID"),
+                                                            React.createElement('th', null, "Date"),
+                                                            React.createElement('th', null, "Status"),
+                                                            React.createElement('th', null, "Fees")
+                                                        )
+                                                    ),
+                                                    React.createElement('tbody', null,
+                                                        activities.map((a, i) =>
+                                                            React.createElement('tr', { key: i },
+                                                                React.createElement('td', null, a.coin),
+                                                                React.createElement('td', null, `$${a.amount.toFixed(2)} ${a.type} ${a.pair}`),
+                                                                React.createElement('td', { className: "text-slate-400" }, a.id),
+                                                                React.createElement('td', { className: "text-slate-400" }, a.date),
+                                                                React.createElement('td', null,
+                                                                    React.createElement('span', {
+                                                                        className: `badge ${a.status === 'Completed' ? 'success' : a.status === 'Declined' ? 'error' : 'warning'}`
+                                                                    }, a.status)
+                                                                ),
+                                                                React.createElement('td', { className: "text-slate-400" }, a.fee.toFixed(4))
+                                                            )
+                                                        )
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    ),
+
+                                    // Quick Exchange
+                                    React.createElement('div', { className: "card" },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "mb-3 flex items-center justify-between" },
+                                                React.createElement('div', { className: "text-sm font-semibold" }, "Quick Exchange"),
+                                                React.createElement('span', { className: "badge success" }, "Live")
+                                            ),
+                                            React.createElement('div', { className: "grid gap-3" },
+                                                React.createElement('div', {
+                                                    className: "flex items-center justify-between",
+                                                    style: {
+                                                        padding: '0.75rem',
+                                                        background: 'var(--slate-900)',
+                                                        borderRadius: '12px',
+                                                        border: '1px solid var(--slate-700)'
+                                                    }
+                                                },
+                                                    React.createElement('div', { className: "text-xs text-slate-400" }, "You have"),
+                                                    React.createElement('div', { className: "text-sm font-semibold" }, `${fiatAmount} ${baseFiat}`)
+                                                ),
+                                                React.createElement('div', null,
+                                                    React.createElement('label', { className: "text-xs text-slate-400" }, "From"),
+                                                    React.createElement('select', {
+                                                        className: "select mt-1",
+                                                        value: baseFiat,
+                                                        onChange: (e) => setBaseFiat(e.target.value)
+                                                    },
+                                                        ['USD', 'EUR', 'GBP', 'KRW', 'JPY'].map(f =>
+                                                            React.createElement('option', { key: f, value: f }, f)
+                                                        )
+                                                    ),
+                                                    React.createElement('input', {
+                                                        className: "input mt-2",
+                                                        type: "number",
+                                                        value: fiatAmount,
+                                                        onChange: (e) => setFiatAmount(e.target.value),
+                                                        min: "0"
+                                                    })
+                                                ),
+                                                React.createElement('div', null,
+                                                    React.createElement('label', { className: "text-xs text-slate-400" }, "To"),
+                                                    React.createElement('select', {
+                                                        className: "select mt-1",
+                                                        value: cryptoForConv,
+                                                        onChange: (e) => setCryptoForConv(e.target.value)
+                                                    },
+                                                        topCoins.map(coin =>
+                                                            React.createElement('option', { key: coin.id, value: coin.id },
+                                                                coin.symbol.toUpperCase()
+                                                            )
+                                                        )
+                                                    ),
+                                                    React.createElement('input', {
+                                                        className: "input mt-2",
+                                                        readOnly: true,
+                                                        value: calculateConversion()
+                                                    })
+                                                ),
+                                                React.createElement('button', {
+                                                    className: "btn btn-primary",
+                                                    onClick: () => setRefreshKey(k => k + 1)
+                                                }, "🔄 Exchange")
+                                            )
+                                        )
+                                    )
+                                ),
+
+                                // Bottom row
+                                React.createElement('div', { className: "grid grid-cols-3 gap-2" },
+                                    React.createElement('div', { className: "card", style: { gridColumn: 'span 2' } },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "mb-3 flex items-center gap-2" },
+                                                React.createElement('span', null, '📈'),
+                                                React.createElement('div', { className: "text-sm font-semibold" }, "Market Overview (last 24h)")
+                                            ),
+                                            React.createElement('div', { style: { height: '250px' } },
+                                                highestSeries.length > 0 && React.createElement(ResponsiveContainer, { width: "100%", height: "100%" },
+                                                    React.createElement(LineChart, { data: highestSeries },
+                                                        React.createElement(CartesianGrid, { strokeDasharray: "3 3", stroke: "#334155" }),
+                                                        React.createElement(XAxis, { dataKey: "t", stroke: "#64748b" }),
+                                                        React.createElement(YAxis, { stroke: "#64748b" }),
+                                                        React.createElement(RTooltip, {
+                                                            contentStyle: { background: '#1e293b', border: '1px solid #334155' }
+                                                        }),
+                                                        React.createElement(Legend),
+                                                        React.createElement(Line, {
+                                                            type: "monotone",
+                                                            dataKey: "v",
+                                                            name: highest?.symbol?.toUpperCase(),
+                                                            stroke: "#60a5fa",
+                                                            dot: false,
+                                                            strokeWidth: 2
+                                                        })
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    ),
+
+                                    React.createElement('div', { className: "card" },
+                                        React.createElement('div', { className: "card-content" },
+                                            React.createElement('div', { className: "mb-3 flex items-center gap-2" },
+                                                React.createElement('span', null, '📊'),
+                                                React.createElement('div', { className: "text-sm font-semibold" }, "Top 5 by Volume")
+                                            ),
+                                            React.createElement('div', { style: { height: '250px' } },
+                                                volumeBarData.length > 0 && React.createElement(ResponsiveContainer, { width: "100%", height: "100%" },
+                                                    React.createElement(BarChart, { data: volumeBarData },
+                                                        React.createElement(CartesianGrid, { strokeDasharray: "3 3", stroke: "#334155" }),
+                                                        React.createElement(XAxis, { dataKey: "product", stroke: "#64748b" }),
+                                                        React.createElement(YAxis, { stroke: "#64748b" }),
+                                                        React.createElement(RTooltip, {
+                                                            contentStyle: { background: '#1e293b', border: '1px solid #334155' }
+                                                        }),
+                                                        React.createElement(Legend),
+                                                        React.createElement(Bar, { dataKey: "volume", name: "24h volume", fill: "#60a5fa" })
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Footer
+                React.createElement('div', {
+                    className: "text-center text-xs text-slate-400",
+                    style: { padding: '1.5rem' }
+                }, "Built with CoinGecko API - Real-time cryptocurrency data")
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(AdminCryptoDashboard));
+    </script>
+</body>
+</html>
